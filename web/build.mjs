@@ -1,6 +1,7 @@
 // Build one self-contained index.html: type-check, bundle with esbuild,
 // inline the bundle into the page, stamp the version.
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync, statSync, existsSync } from "node:fs";
+import { createRequire } from "node:module";
 import { execFileSync } from "node:child_process";
 import { build } from "esbuild";
 
@@ -37,7 +38,10 @@ execFileSync("npx", ["tsc", "--noEmit"], { stdio: "inherit" });
 mkdirSync("dist", { recursive: true });
 const out = await build({ entryPoints: ["src/boot.ts"], bundle: true, format: "iife", minify: true, write: false, target: "es2022" });
 const js = out.outputFiles[0].text.replace(/<\/script/g, "<\\/script");
+// Shared look: the tokens' demo stylesheet, inlined before the page's own <style>.
+const demoCss = readFileSync(createRequire(import.meta.url).resolve("@manuel-software/tokens/demo.css"), "utf8");
 const html = readFileSync("index.template.html", "utf8")
+  .replace("/*DEMO_CSS*/", () => demoCss)
   .replace("/*BUNDLE*/", () => js)
   .replaceAll("__VERSION__", version)
   .replace("__SHA__", sha)
@@ -50,9 +54,10 @@ writeFileSync("dist/index.html", html);
 if (existsSync("../sandbox/out/bzImage")) {
   mkdirSync("dist/linux", { recursive: true });
   const lin = await build({ entryPoints: ["src/linux.ts"], bundle: true, format: "iife", minify: true, write: false, target: "es2022", external: ["crypto", "node:crypto", "fs", "node:fs/promises", "path", "node:path", "perf_hooks", "ws", "url", "node:url"] });
-  const themes = /  \/\* Themes,[\s\S]*?\n(?=  \* \{)/.exec(readFileSync("index.template.html", "utf8"))?.[0] ?? "";
+  const themes = /  \/\* Themes,[\s\S]*?\n(?=  \/\* End of themes)/.exec(readFileSync("index.template.html", "utf8"))?.[0] ?? "";
   const kernel = (execFileSync("sh", ["-c", "file -b ../sandbox/out/bzImage | sed -n 's/.*version \\([^ ]*\\).*/\\1/p'"], { encoding: "utf8" }).trim()) || "4.15";
   const page = readFileSync("linux.template.html", "utf8")
+    .replace("/*DEMO_CSS*/", () => demoCss)
     .replace("/*THEMES*/", () => themes)
     .replace("/*XTERM_CSS*/", () => readFileSync("node_modules/@xterm/xterm/css/xterm.css", "utf8"))
     .replace("/*BUNDLE*/", () => lin.outputFiles[0].text.replace(/<\/script/g, "<\\/script"))
