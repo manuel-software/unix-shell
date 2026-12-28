@@ -8,7 +8,11 @@ export function currentTheme(): string { return document.documentElement.dataset
 
 export function setTheme(name: string): boolean {
   if (!(THEMES as readonly string[]).includes(name)) return false;
-  if (name === "system") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = name;
+  const root = document.documentElement;
+  if (name === "system") delete root.dataset.theme; else root.dataset.theme = name;
+  // The tokens (demo.css) follow the system unless <html> has .light or .dark: light is light, every other pick is dark.
+  root.classList.toggle("light", name === "light");
+  root.classList.toggle("dark", name !== "system" && name !== "light");
   try { localStorage.setItem(KEY, name); } catch { /* private mode: still applies for this visit */ }
   // Browser chrome colour follows the terminal background.
   const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();

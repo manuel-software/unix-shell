@@ -26,22 +26,19 @@
 <meta name="author" content="Manuel Sousa">
 <meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)">
-<script>try{var t=localStorage.getItem("unix-shell.theme");if(t&&t!=="system")document.documentElement.dataset.theme=t}catch(e){}</script>
+<script>try{var t=localStorage.getItem("unix-shell.theme");if(t&&t!=="system"){document.documentElement.dataset.theme=t;document.documentElement.classList.add(t==="light"?"light":"dark")}}catch(e){}</script>
 <link rel="apple-touch-icon" href="../../apple-touch-icon.png" sizes="180x180">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>/*DEMO_CSS*/</style>
 <style>
-  :root { --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --sans: "Host Grotesk", ui-sans-serif, system-ui, sans-serif; }
+  /* Variables, header, buttons, footer: @manuel-software/tokens demo.css (inlined above). Themes: the port page's table. */
 /*THEMES*/
-  * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--sans); }
+  html, body { height: 100%; line-height: 1.5; }
   body { display: grid; grid-template-rows: auto 1fr auto auto; grid-template-columns: minmax(0, 1fr); height: 100dvh; overflow: hidden; }
-  header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 16px; border-bottom: 1px solid var(--border); }
-  .mark { font: 600 15px var(--mono); white-space: nowrap; } .mark b { color: var(--accent); font-weight: 600; } .mark .path { color: var(--muted-fg); font-weight: 400; }
   nav { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
-  button, .btn { font: 13px var(--mono); color: var(--fg); background: transparent; border: 1px solid var(--border); border-radius: 6px; padding: 5px 10px; cursor: pointer; text-decoration: none; }
-  button:hover, .btn:hover { border-color: var(--fg); }
+  button, .btn { padding: 5px 10px; }
   main { position: relative; min-height: 0; min-width: 0; overflow: hidden; padding: 8px 4px 0 12px; }
   #term { height: 100%; }
   #boot { position: absolute; inset: 0; display: grid; place-content: center; gap: 12px; text-align: center; font: 14px var(--mono); color: var(--muted-fg); background: var(--bg); padding: 24px; }
@@ -51,8 +48,7 @@
   .keys { display: none; gap: 6px; padding: 6px 12px; border-top: 1px solid var(--border); overflow-x: auto; }
   .keys button { flex: none; font-size: 15px; padding: 8px 12px; }
   @media (pointer: coarse) { .keys { display: flex; } }
-  footer { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: space-between; padding: 8px 16px; border-top: 1px solid var(--border); font: 12px var(--mono); color: var(--muted-fg); }
-  footer a { color: inherit; }
+  footer { padding: 8px 16px; }
   /*XTERM_CSS*/
   .xterm .xterm-viewport { background: transparent !important; } .xterm { font-variant-ligatures: none; }
   @media (pointer: coarse) { .xterm .xterm-helper-textarea { font-size: 16px !important; } }
